@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Clear Home</string>
+    <string name="input_service_name">Clear Home Input button</string>
+    <string name="input_service_description">Opens Clear Home\'s Inputs menu when you press the Input button on the remote. It only watches that one button.</string>
+</resources>

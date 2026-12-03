@@ -1763,7 +1763,7 @@ private fun EditFolderTile(modifier: Modifier, onClick: () -> Unit, onFocused: (
             }
             // A small "Update" badge when a new version of Clear Home is waiting.
             if (updateReady) {
-                Box(Modifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.TopEnd) {
+                Box(Modifier.fillMaxSize().padding(10.dp), contentAlignment = Alignment.TopStart) {
                     Text(
                         "UPDATE",
                         fontSize = 10.sp,

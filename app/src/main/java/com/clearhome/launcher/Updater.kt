@@ -139,6 +139,33 @@ class Updater(private val context: Context) {
         val REPO: String = BuildConfig.UPDATE_REPO
         private const val KEY_LAST_CHECK = "last_check"
         private const val DAY = 24 * 60 * 60 * 1000L
+
+        /** The installer's confirm screen for the update waiting to be installed, if any. */
+        @Volatile private var pendingConfirm: Intent? = null
+        private var confirmShownAt = 0L
+        private var confirmRetried = false
+
+        fun showConfirm(context: Context, intent: Intent) {
+            pendingConfirm = intent
+            confirmRetried = false
+            confirmShownAt = System.currentTimeMillis()
+            context.startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+
+        fun confirmFinished() { pendingConfirm = null }
+
+        /**
+         * TCL TVs freeze the installer app when it hasn't been used for a while, and the first
+         * confirm screen after that closes at once. Clear Home then comes straight back to the
+         * front, so when that happens within a moment of opening it, open it once more.
+         */
+        fun reopenConfirmIfBounced(context: Context) {
+            val intent = pendingConfirm ?: return
+            if (confirmRetried || System.currentTimeMillis() - confirmShownAt > 1500) return
+            confirmRetried = true
+            confirmShownAt = System.currentTimeMillis()
+            runCatching { context.startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
     }
 }
 
@@ -148,14 +175,14 @@ class UpdateResultReceiver : BroadcastReceiver() {
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
-                    ?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    ?.let { Updater.showConfirm(context, it) }
             }
-            PackageInstaller.STATUS_SUCCESS -> Unit // Android restarts Clear Home on the new version.
-            else -> Toast.makeText(
+            PackageInstaller.STATUS_SUCCESS -> Updater.confirmFinished() // Android restarts Clear Home on the new version.
+            else -> Updater.confirmFinished().also { Toast.makeText(
                 context,
                 "Update didn't install: " + (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "cancelled"),
                 Toast.LENGTH_LONG,
-            ).show()
+            ).show() }
         }
     }
 }

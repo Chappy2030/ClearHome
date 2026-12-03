@@ -68,6 +68,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         lifecycleScope.launch { repo.refresh() }
         lifecycleScope.launch { updater.checkDaily() }
+        // If the update's confirm screen closed by itself straight away, open it again.
+        window.decorView.postDelayed({ Updater.reopenConfirmIfBounced(this) }, 400)
     }
 
     override fun onNewIntent(intent: Intent) {

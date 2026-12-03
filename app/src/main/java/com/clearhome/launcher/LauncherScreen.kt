@@ -1978,3 +1978,17 @@ private fun AppMenu(title: String, options: List<Pair<String, () -> Unit>>, onDi
         try { first.requestFocus() } catch (_: IllegalStateException) { }
     }
 }
+
+/**
+ * The screensaver (PictureDream): the home page without the apps — your picture, your name,
+ * the time and "ClearHome V1", in exactly the same places.
+ */
+@Composable
+fun ScreensaverScreen(picture: ImageBitmap?) {
+    Box(Modifier.fillMaxSize()) {
+        Background(picture, dimmed = false)
+        NameTag(Modifier.align(Alignment.TopStart).padding(top = 30.dp, start = EdgePadding))
+        TopCorner(Modifier.align(Alignment.TopEnd).padding(top = 36.dp, end = EdgePadding))
+        VersionTag(Modifier.align(Alignment.BottomEnd).padding(end = EdgePadding, bottom = 22.dp))
+    }
+}

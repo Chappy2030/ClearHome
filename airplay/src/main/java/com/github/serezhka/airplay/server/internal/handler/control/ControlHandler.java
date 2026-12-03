@@ -52,6 +52,18 @@ public class ControlHandler extends ChannelInboundHandlerAdapter {
     }
 
     @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        log.info("Connection from {}", ctx.channel().remoteAddress());
+        super.channelActive(ctx);
+    }
+
+    @Override
+    public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+        log.warn("Control connection error from {}: {}", ctx.channel().remoteAddress(), cause.toString());
+        ctx.close();
+    }
+
+    @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         for (Session session : sessionManager.allSessions()) {
             var reverse = session.getReverseContexts();
@@ -93,6 +105,9 @@ public class ControlHandler extends ChannelInboundHandlerAdapter {
     }
 
     private void dispatchControlRequest(ChannelHandlerContext ctx, FullHttpRequest request) throws Exception {
+            if (!"/feedback".equals(request.uri())) {
+                log.info("{} {} {} from {}", request.method(), request.uri(), request.protocolVersion(), ctx.channel().remoteAddress());
+            }
             if (RtspVersions.RTSP_1_0.equals(request.protocolVersion())) {
                 if (HttpMethod.GET.equals(request.method()) && "/info".equals(request.uri())) {
                     handleGetInfo(ctx, request);

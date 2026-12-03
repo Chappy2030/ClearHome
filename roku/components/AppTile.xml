@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- One channel: its own artwork, a little bigger with a white edge when chosen. -->
+<component name="AppTile" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent" />
+    <field id="focusPercent" type="float" onChange="onFocus" />
+    <field id="width" type="float" />
+    <field id="height" type="float" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/AppTile.brs" />
+  <children>
+    <Group id="body" scaleRotateCenter="[150,112]">
+      <Rectangle id="ring" translation="[-6,-6]" width="312" height="237" color="0xFFFFFFFF" opacity="0" />
+      <Rectangle id="card" width="300" height="225" color="0x2A3045FF" />
+      <Label id="name" translation="[12,0]" width="276" height="225" horizAlign="center" vertAlign="center"
+          wrap="true" maxLines="3" color="0xFFFFFFFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="34" />
+      </Label>
+      <Poster id="icon" width="300" height="225" loadDisplayMode="scaleToFit" />
+    </Group>
+  </children>
+</component>

@@ -150,3 +150,8 @@ screen by itself, whatever it was showing, and goes back when you stop mirroring
 - The iPhone and TV have to be on the same Wi-Fi network.
 - The receiver is built on [java-airplay](https://github.com/serezhka/java-airplay) by
   serezhka (MIT licence, in `airplay/LICENSE`), changed to run on Android.
+
+## Roku version
+
+A Roku TV version is in [`roku/`](roku/README.md): same idea (picture, clock, five channels,
+Down for everything), installed through Roku's developer mode.

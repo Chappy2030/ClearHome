@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Home: the picture, the clock and the first five channels. Down opens every channel. -->
+<component name="HomeScene" extends="Scene">
+  <interface>
+    <field id="apps" type="array" onChange="onApps" />
+    <field id="iconHost" type="string" value="localhost" />
+    <field id="launch" type="string" alwaysNotify="true" />
+  </interface>
+  <script type="text/brightscript" uri="pkg:/components/HomeScene.brs" />
+  <children>
+    <Poster id="bg" uri="pkg:/images/background.jpg" width="1920" height="1080" loadDisplayMode="scaleToZoom" />
+    <Rectangle id="shade" width="1920" height="1080" color="0x000000FF" opacity="0" />
+    <Label id="title" text="Clear Home" translation="[110,80]" width="1100" color="0xFFFFFFFF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="72" />
+    </Label>
+    <Label id="clock" translation="[1310,80]" width="500" horizAlign="right" color="0xFFFFFFFF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="72" />
+    </Label>
+    <Group id="clip" clippingRect="[0,0,1920,1020]">
+      <MarkupGrid id="grid" itemComponentName="AppTile" numColumns="5" numRows="3"
+          itemSize="[300,225]" itemSpacing="[40,50]" translation="[130,765]"
+          drawFocusFeedback="false" />
+    </Group>
+    <Label id="hint" translation="[110,1010]" width="1700" horizAlign="right" color="0xFFFFFFAA" opacity="0"
+        text="Press * on a channel to move it to the front">
+      <Font role="font" uri="font:SystemFontFile" size="26" />
+    </Label>
+    <Timer id="clockTimer" repeat="true" duration="5" />
+    <Animation id="slide" duration="0.35" easeFunction="outCubic">
+      <Vector2DFieldInterpolator id="slideGrid" key="[0.0, 1.0]" fieldToInterp="grid.translation" />
+      <FloatFieldInterpolator id="slideShade" key="[0.0, 1.0]" fieldToInterp="shade.opacity" />
+      <FloatFieldInterpolator id="slideTitle" key="[0.0, 1.0]" fieldToInterp="title.opacity" />
+      <FloatFieldInterpolator id="slideClock" key="[0.0, 1.0]" fieldToInterp="clock.opacity" />
+      <FloatFieldInterpolator id="slideHint" key="[0.0, 1.0]" fieldToInterp="hint.opacity" />
+    </Animation>
+  </children>
+</component>

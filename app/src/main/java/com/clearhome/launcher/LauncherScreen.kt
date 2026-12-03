@@ -999,6 +999,21 @@ private fun InputIcon(kind: InputEntry.Kind, modifier: Modifier, color: Color = 
                 white, startAngle = 180f, sweepAngle = 180f, useCenter = false,
                 topLeft = Offset(w * 0.32f, 0f), size = Size(w * 0.36f, bodyTop * 1.6f), style = stroke,
             )
+        } else if (kind == InputEntry.Kind.MIRROR) {
+            // A phone with waves coming off it.
+            val w = size.width
+            val h = size.height
+            drawRoundRect(
+                white, Offset(w * 0.16f, h * 0.06f), Size(w * 0.36f, h * 0.88f),
+                CornerRadius(4.dp.toPx()), style = stroke,
+            )
+            drawLine(white, Offset(w * 0.28f, h * 0.82f), Offset(w * 0.40f, h * 0.82f), stroke.width, StrokeCap.Round)
+            for (r in listOf(0.22f, 0.4f)) {
+                drawArc(
+                    white, startAngle = -50f, sweepAngle = 100f, useCenter = false,
+                    topLeft = Offset(w * 0.52f - w * r, h * 0.5f - w * r), size = Size(w * r * 2, w * r * 2), style = stroke,
+                )
+            }
         } else if (kind == InputEntry.Kind.USB) {
             // USB symbol: a stem with an arrow on top, a dot on the left branch, a square on the right.
             val cx = size.width / 2
@@ -1330,6 +1345,7 @@ private fun inputColors(kind: InputEntry.Kind): List<Color> = when (kind) {
     InputEntry.Kind.HDMI -> listOf(Color(0xFF243B55), Color(0xFF111A26))
     InputEntry.Kind.USB -> listOf(Color(0xFF1E6B4F), Color(0xFF0E2A22))
     InputEntry.Kind.STORE -> listOf(Color(0xFF1C7CF2), Color(0xFF0B2E6B))
+    InputEntry.Kind.MIRROR -> listOf(Color(0xFFE8590C), Color(0xFF4A1702))
     InputEntry.Kind.OTHER -> listOf(Color(0xFF2E3138), Color(0xFF15171C))
 }
 

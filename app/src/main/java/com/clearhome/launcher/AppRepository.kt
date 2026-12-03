@@ -94,7 +94,7 @@ class AppRepository(private val context: Context) {
     suspend fun refresh() {
         val list = withContext(Dispatchers.IO) {
             loadBackground()
-            inputs = TvInputs.load(context)
+            inputs = TvInputs.load(context) + TvInputs.MIRROR
             loadApps()
         }
         apps = list
@@ -112,6 +112,16 @@ class AppRepository(private val context: Context) {
         if (!prefs.getBoolean(KEY_STORE_PLACED, false)) {
             gridOrder?.let { order -> saveGridOrder((order - PLAY_STORE).toMutableList().apply { add(minOf(5, size), PLAY_STORE) }) }
             prefs.edit { putBoolean(KEY_STORE_PLACED, true) }
+        }
+        // Once: put Screen Mirror right after the App Store, and in the Inputs menu.
+        if (!prefs.getBoolean(KEY_MIRROR_PLACED, false)) {
+            gridOrder?.let { order ->
+                val list = (order - MIRROR_KEY).toMutableList()
+                list.add((list.indexOf(PLAY_STORE) + 1).coerceIn(0, list.size), MIRROR_KEY)
+                saveGridOrder(list)
+            }
+            panelKeys?.let { if (MIRROR_KEY !in it) savePanelKeys(it + MIRROR_KEY) }
+            prefs.edit { putBoolean(KEY_MIRROR_PLACED, true) }
         }
         loaded = true
     }
@@ -230,6 +240,8 @@ class AppRepository(private val context: Context) {
         private const val KEY_PANEL = "panel_keys"
         private const val KEY_INPUTS_SEEDED = "inputs_seeded"
         private const val KEY_STORE_PLACED = "store_placed"
+        private const val KEY_MIRROR_PLACED = "mirror_placed"
+        const val MIRROR_KEY = "input:mirror"
 
         /** Raise this to make every TV switch to the new [TOP_ROW] on its next start. */
         private const val LAYOUT_VERSION = 2
@@ -251,6 +263,7 @@ class AppRepository(private val context: Context) {
             "com.aetn.history.watch.androidtv", // History
             "com.espn.score_center",            // ESPN
             PLAY_STORE,                         // App Store (Google Play)
+            MIRROR_KEY,                         // Screen Mirror (AirPlay)
         )
 
         /** Apps left out of Clear Home entirely: TCL's "TV Settings" duplicates Settings in the Edit folder. */
@@ -266,6 +279,7 @@ class AppRepository(private val context: Context) {
             "input:live",              // Live TV
             "input:hdmi3",             // HDMI 3 (Hub)
             "com.tcl.ui_mediaCenter",  // USB player (TCL's Media Player app)
+            MIRROR_KEY,                // Screen Mirror (AirPlay from an iPhone)
         )
 
         /** Names the Inputs panel uses for apps instead of their own. */

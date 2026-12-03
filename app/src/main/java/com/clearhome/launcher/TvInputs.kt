@@ -19,14 +19,14 @@ data class InputEntry(
     /** False when the TV reports nothing plugged in. */
     val connected: Boolean,
 ) {
-    enum class Kind { LIVE_TV, HDMI, USB, STORE, OTHER }
+    enum class Kind { LIVE_TV, HDMI, USB, STORE, MIRROR, OTHER }
 
     /** Stable name used to place inputs in the app grid, e.g. "input:live", "input:hdmi2". */
     val key: String
         get() = when (kind) {
             Kind.LIVE_TV -> "input:live"
             Kind.HDMI -> "input:hdmi${hdmiNumber ?: 0}"
-            Kind.USB, Kind.STORE, Kind.OTHER -> "input:$id"
+            Kind.USB, Kind.STORE, Kind.MIRROR, Kind.OTHER -> "input:$id"
         }
 }
 
@@ -77,6 +77,16 @@ object TvInputs {
             }
             .map { entry -> RENAMES[entry.key]?.let { entry.copy(label = it) } ?: entry }
     }
+
+    /** Clear Home's own Screen Mirror "input": opens the mirror screen, which iPhones can mirror to. */
+    val MIRROR = InputEntry(
+        id = "mirror",
+        label = "Screen Mirror",
+        portName = "AirPlay",
+        kind = InputEntry.Kind.MIRROR,
+        hdmiNumber = null,
+        connected = true,
+    )
 
     /** The request that makes the TV's own Live TV app switch to [input]. */
     fun switchIntent(input: InputEntry): Intent {

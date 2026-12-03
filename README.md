@@ -125,3 +125,28 @@ Every build is numbered by the minute it was made, so a newer build always count
 After that, every push to `main` builds Clear Home on GitHub (`.github/workflows/release.yml`) and
 publishes it as a Release with `ClearHome.apk`. The TV picks it up within a day, or straight away
 with Check for Updates.
+
+## Screensaver
+
+After 15 minutes with no button pressed, the TV shows just your background picture (no apps).
+Press any button and you're straight back where you were. Videos keep the screen awake, so it
+doesn't start while something is playing. It's the TV's own screensaver setting, pointed at
+Clear Home's "Clear Home picture" screensaver, and it was switched on with:
+
+    adb shell settings put secure screensaver_components com.clearhome.launcher/.PictureDream
+    adb shell settings put system screen_off_timeout 900000
+
+To go back to Google's screensaver: Settings → System → Ambient mode / Screen saver, or
+`adb shell settings put secure screensaver_components com.google.android.apps.tv.dreamx/.service.Backdrop`.
+
+## Screen Mirror (iPhone)
+
+Clear Home has its own AirPlay receiver, so no extra app is needed. On the iPhone, open
+Control Center, tap Screen Mirroring and choose **Clear Home**. The TV switches to the iPhone's
+screen by itself, whatever it was showing, and goes back when you stop mirroring on the phone
+(or press Back on the remote). The orange **Screen Mirror** tile shows these instructions.
+
+- The picture is decoded by the TV's hardware decoder; the sound plays through the TV.
+- The iPhone and TV have to be on the same Wi-Fi network.
+- The receiver is built on [java-airplay](https://github.com/serezhka/java-airplay) by
+  serezhka (MIT licence, in `airplay/LICENSE`), changed to run on Android.

@@ -1,0 +1,35 @@
+# Netty, JmDNS and the crypto libraries use reflection and optional classes that Android lacks.
+-keep class com.github.serezhka.airplay.** { *; }
+-keep class io.netty.** { *; }
+-keep class javax.jmdns.** { *; }
+-keep class net.i2p.crypto.eddsa.** { *; }
+-keep class org.whispersystems.curve25519.** { *; }
+-keep class com.dd.plist.** { *; }
+-dontwarn io.netty.**
+-dontwarn org.slf4j.**
+-dontwarn javax.jmdns.**
+-dontwarn net.i2p.crypto.eddsa.**
+-dontwarn org.whispersystems.**
+-dontwarn com.dd.plist.**
+-dontwarn reactor.blockhound.**
+-dontwarn org.jetbrains.annotations.**
+-dontwarn com.aayushatharva.brotli4j.**
+-dontwarn com.github.luben.zstd.**
+-dontwarn com.jcraft.jzlib.**
+-dontwarn com.ning.compress.**
+-dontwarn lzma.sdk.**
+-dontwarn net.jpountz.**
+-dontwarn org.apache.log4j.**
+-dontwarn org.apache.logging.log4j.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.eclipse.jetty.**
+-dontwarn sun.security.**
+-dontwarn com.oracle.svm.**
+-dontwarn javax.naming.**
+-dontwarn lombok.**
+-dontwarn org.immutables.**
+-keep class ch.qos.logback.** { *; }
+-keep class org.slf4j.** { *; }
+-dontwarn ch.qos.logback.**
+-dontwarn javax.mail.**

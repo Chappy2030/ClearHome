@@ -26,4 +26,10 @@ class InputKeyService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
 
     override fun onInterrupt() {}
+
+    // Android keeps this service running, so it also keeps Clear Home's Screen Mirroring receiver available.
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        com.clearhome.launcher.mirror.MirrorReceiver.start(this)
+    }
 }

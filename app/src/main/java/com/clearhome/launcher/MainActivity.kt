@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         repo = AppRepository(applicationContext)
         updater = Updater(applicationContext)
+        com.clearhome.launcher.mirror.MirrorReceiver.start(this)
 
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
@@ -102,6 +103,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun switchInput(input: InputEntry) {
+        if (input.kind == InputEntry.Kind.MIRROR) {
+            com.clearhome.launcher.mirror.MirrorReceiver.start(this)
+            start(Intent(this, com.clearhome.launcher.mirror.MirrorActivity::class.java))
+            return
+        }
         start(TvInputs.switchIntent(input))
     }
 

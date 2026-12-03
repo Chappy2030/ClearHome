@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "ClearHome"
-include(":app")
+include(":app", ":airplay")

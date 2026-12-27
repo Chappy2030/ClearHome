@@ -103,9 +103,10 @@ class AppRepository(private val context: Context) {
             savePinned(defaultPins(list))
             prefs.edit { putInt(KEY_LAYOUT, LAYOUT_VERSION) }
         }
-        // First time inputs show in the grid: only Live TV and Hub start there, the rest start in Junk.
+        // First time inputs show in the grid: Live TV, HDMI and Screen Mirror start there, the rest in Junk.
         if (!prefs.getBoolean(KEY_INPUTS_SEEDED, false) && inputs.isNotEmpty()) {
-            saveHidden(hidden + inputs.map { it.key }.filter { it !in GRID_FIRST })
+            val first = gridFirst(inputs)
+            saveHidden(hidden + inputs.map { it.key }.filter { it !in first })
             prefs.edit { putBoolean(KEY_INPUTS_SEEDED, true) }
         }
         // Once: put the App Store at the start of the grid's second row in your saved order.
@@ -255,10 +256,13 @@ class AppRepository(private val context: Context) {
             listOf("com.google.android.youtube.tv", "com.google.android.youtube.googletv"), // YouTube
         )
 
+        /** Keys of the TV's Live TV inputs, then its HDMI inputs. */
+        private fun tvAndHdmi(inputs: List<InputEntry>): List<String> =
+            inputs.filter { it.kind == InputEntry.Kind.LIVE_TV }.map { it.key } +
+                inputs.filter { it.kind == InputEntry.Kind.HDMI }.map { it.key }
+
         /** What comes first in the app grid, in order. Everything else follows alphabetically. */
-        val GRID_FIRST = listOf(
-            "input:live",                       // Live TV
-            "input:hdmi3",                      // HDMI 3 (Hub)
+        fun gridFirst(inputs: List<InputEntry>): List<String> = tvAndHdmi(inputs) + listOf(
             "com.hulu.livingroomplus",          // Hulu
             "com.aetn.history.watch.androidtv", // History
             "com.espn.score_center",            // ESPN
@@ -275,9 +279,7 @@ class AppRepository(private val context: Context) {
         val PANEL_APPS = listOf("com.tcl.ui_mediaCenter")
 
         /** What the Inputs menu shows, in order, until you change it with Edit Inputs. */
-        val PANEL = listOf(
-            "input:live",              // Live TV
-            "input:hdmi3",             // HDMI 3 (Hub)
+        fun defaultPanel(inputs: List<InputEntry>): List<String> = tvAndHdmi(inputs) + listOf(
             "com.tcl.ui_mediaCenter",  // USB player (TCL's Media Player app)
             MIRROR_KEY,                // Screen Mirror (AirPlay from an iPhone)
         )

@@ -157,20 +157,20 @@ fun LauncherScreen(
     val hiddenApps = remember(apps, hidden) { apps.filter { it.packageName in hidden } }
     val inputs = repo.inputs
 
-    // The Inputs panel: only the entries you chose (Live TV, Hub, USB player).
+    // The Inputs panel: the entries you chose, or by default Live TV, the HDMI inputs and USB.
     // Everything that can go in the Inputs menu: the TV's inputs, plus USB Player.
     val panelCandidates = remember(apps, inputs) {
         val byPkg = apps.associateBy { it.packageName }
         inputs.map { GridEntry.Input(it) } +
             AppRepository.PANEL_APPS.mapNotNull { byPkg[it] }.map { GridEntry.App(it) }
     }
-    val panelKeys = repo.panelKeys ?: AppRepository.PANEL
+    val panelKeys = repo.panelKeys ?: AppRepository.defaultPanel(inputs)
     val panelEntries = remember(panelCandidates, panelKeys) {
         val byKey = panelCandidates.associateBy { it.key }
         panelKeys.mapNotNull { byKey[it] }
     }
 
-    // The grid: your chosen favourites first (Live TV, Hub, Hulu, History, ESPN), then every other app.
+    // The grid: your chosen favourites first (Live TV, HDMI inputs, Hulu, History, ESPN), then every other app.
     // If you've rearranged it with "Move Apps", your order wins; new apps go at the end.
     val gridOrder = repo.gridOrder
     // Inputs work like apps: they're in the grid unless they're in Junk.
@@ -181,7 +181,7 @@ fun LauncherScreen(
     val gridEntries = remember(otherApps, gridInputs, gridOrder) {
         val candidates = otherApps.map { GridEntry.App(it) } + gridInputs.map { GridEntry.Input(it) }
         val byKey = candidates.associateBy { it.key }
-        val first = AppRepository.GRID_FIRST.mapNotNull { byKey[it] }
+        val first = AppRepository.gridFirst(inputs).mapNotNull { byKey[it] }
         val firstKeys = first.map { it.key }.toSet()
         val default = first +
             gridInputs.filter { it.key !in firstKeys }.map { GridEntry.Input(it) } +
@@ -631,7 +631,6 @@ private val UsbInput = InputEntry(
     label = "USB",
     portName = "USB",
     kind = InputEntry.Kind.USB,
-    hdmiNumber = null,
     connected = true,
 )
 
@@ -641,7 +640,6 @@ private val StoreInput = InputEntry(
     label = "App Store",
     portName = "App Store",
     kind = InputEntry.Kind.STORE,
-    hdmiNumber = null,
     connected = true,
 )
 

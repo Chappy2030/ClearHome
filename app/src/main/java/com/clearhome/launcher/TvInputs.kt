@@ -14,26 +14,20 @@ data class InputEntry(
     /** The plain port name, e.g. "HDMI 2". Same as [label] unless you renamed it. */
     val portName: String,
     val kind: Kind,
-    /** For HDMI: the port number on the back of the TV. */
-    val hdmiNumber: Int?,
     /** False when the TV reports nothing plugged in. */
     val connected: Boolean,
 ) {
     enum class Kind { LIVE_TV, HDMI, USB, STORE, MIRROR, OTHER }
 
-    /** Stable name used to place inputs in the app grid, e.g. "input:live", "input:hdmi2". */
+    /**
+     * Name used to place inputs in the grid and menus. Built from the TV's own input id, which is
+     * unique: several inputs can share an HDMI port number (e.g. a receiver and the devices behind it).
+     */
     val key: String
-        get() = when (kind) {
-            Kind.LIVE_TV -> "input:live"
-            Kind.HDMI -> "input:hdmi${hdmiNumber ?: 0}"
-            Kind.USB, Kind.STORE, Kind.MIRROR, Kind.OTHER -> "input:$id"
-        }
+        get() = "input:$id"
 }
 
 object TvInputs {
-
-    /** Your own names for inputs, used everywhere in Clear Home (the TV's settings aren't changed). */
-    private val RENAMES = mapOf("input:hdmi3" to "Hub")
 
     /**
      * Lists the TV's built-in inputs. Streaming apps also register "inputs" for their previews,
@@ -45,8 +39,8 @@ object TvInputs {
         val hardwarePackages = all.filter { it.isPassthroughInput }.map { it.serviceInfo.packageName }.toSet()
 
         val inputs = all.filter { it.serviceInfo.packageName in hardwarePackages }
-        var nextHdmi = 1
         return inputs
+            .distinctBy { it.id }
             .sortedWith(compareBy({ order(it) }, { it.loadLabel(context).toString() }))
             .map { info ->
                 val portName = info.loadLabel(context).toString()
@@ -56,10 +50,6 @@ object TvInputs {
                     TvInputInfo.TYPE_HDMI -> InputEntry.Kind.HDMI
                     else -> InputEntry.Kind.OTHER
                 }
-                val hdmiNumber = if (kind == InputEntry.Kind.HDMI) {
-                    Regex("(\\d+)").find(portName)?.value?.toIntOrNull() ?: nextHdmi
-                } else null
-                if (hdmiNumber != null) nextHdmi = hdmiNumber + 1
                 val state = runCatching { manager.getInputState(info.id) }
                     .getOrDefault(TvInputManager.INPUT_STATE_CONNECTED)
                 InputEntry(
@@ -71,11 +61,9 @@ object TvInputs {
                     },
                     portName = if (kind == InputEntry.Kind.LIVE_TV) "Antenna" else portName,
                     kind = kind,
-                    hdmiNumber = hdmiNumber,
                     connected = state != TvInputManager.INPUT_STATE_DISCONNECTED,
                 )
             }
-            .map { entry -> RENAMES[entry.key]?.let { entry.copy(label = it) } ?: entry }
     }
 
     /** Clear Home's own Screen Mirror "input": opens the mirror screen, which iPhones can mirror to. */
@@ -84,7 +72,6 @@ object TvInputs {
         label = "Screen Mirror",
         portName = "AirPlay",
         kind = InputEntry.Kind.MIRROR,
-        hdmiNumber = null,
         connected = true,
     )
 

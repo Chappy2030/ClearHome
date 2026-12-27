@@ -79,6 +79,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
@@ -1925,9 +1926,21 @@ private fun EditMenu(
 @Composable
 private fun AppMenu(title: String, options: List<Pair<String, () -> Unit>>, onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
+    // The menu opens while OK is still held down. Ignore OK until it has been pressed afresh, so
+    // letting go of that hold doesn't pick the first option.
+    var freshPress by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
+                .onPreviewKeyEvent { event ->
+                    when (event.key) {
+                        Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+                            if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) freshPress = true
+                            !freshPress
+                        }
+                        else -> false
+                    }
+                }
                 .width(380.dp)
                 .clip(RoundedCornerShape(26.dp))
                 .background(Color(0xF22C2C2E))
